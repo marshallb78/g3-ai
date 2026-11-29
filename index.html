@@ -1,0 +1,382 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>G+3 AI</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #090b12;
+  --panel: #111522;
+  --line: #252b3b;
+  --text: #f3f5ff;
+  --muted: #929bb2;
+  --accent: #8b7cff;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: Inter, system-ui, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+.app {
+  max-width: 950px;
+  height: 100dvh;
+  min-height: 480px;
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(ellipse at 50% -15%, #282153 0, transparent 45%),
+    var(--bg);
+}
+header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 17px 20px;
+  border-bottom: 1px solid var(--line);
+}
+.logo {
+  width: 43px;
+  height: 43px;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  font-weight: 900;
+  font-size: 17px;
+  background: linear-gradient(135deg, #9e82ff, #6250d9);
+  box-shadow: 0 5px 24px #7860ff35;
+}
+.brand { font-size: 17px; font-weight: 800; }
+.subtitle { color: var(--muted); font-size: 12px; margin-top: 3px; }
+.status {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  color: #b9c4d9;
+}
+.dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: #8d83ff;
+}
+#newChat {
+  border: 1px solid var(--line);
+  background: #151a29;
+  color: white;
+  border-radius: 10px;
+  padding: 9px 12px;
+  cursor: pointer;
+}
+main {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 25px 18px;
+}
+.welcome {
+  max-width: 610px;
+  margin: 8vh auto 30px;
+  text-align: center;
+}
+.welcome .big-logo {
+  width: 68px; height: 68px;
+  margin: 0 auto 20px;
+  display: grid; place-items: center;
+  border-radius: 22px;
+  font-size: 25px; font-weight: 900;
+  background: linear-gradient(135deg, #9e82ff, #5142c4);
+}
+h1 { font-size: clamp(28px, 5vw, 42px); margin: 0 0 12px; }
+.welcome p { color: var(--muted); line-height: 1.7; margin: 0; }
+.suggestions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 26px;
+  text-align: left;
+}
+.suggestion {
+  padding: 15px;
+  background: #111522;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  color: var(--text);
+  cursor: pointer;
+  line-height: 1.5;
+}
+.suggestion:hover { border-color: var(--accent); }
+.suggestion small { display: block; color: var(--muted); margin-top: 5px; }
+#messages {
+  max-width: 760px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+.message { display: flex; gap: 11px; line-height: 1.7; }
+.avatar {
+  flex-shrink: 0;
+  width: 31px; height: 31px;
+  border-radius: 10px;
+  display: grid; place-items: center;
+  background: #20263a;
+  font-size: 12px; font-weight: 800;
+}
+.message.assistant .avatar { background: #5547b6; }
+.message-content {
+  min-width: 0;
+  padding-top: 2px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.message.user .message-content {
+  background: #191e2e;
+  border: 1px solid #292f42;
+  border-radius: 15px;
+  padding: 11px 14px;
+}
+footer {
+  padding: 12px 16px max(16px, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+  background: #0b0d15eF;
+}
+.composer {
+  max-width: 760px;
+  margin: auto;
+  background: #141827;
+  border: 1px solid #30364a;
+  border-radius: 19px;
+  padding: 10px;
+}
+textarea {
+  display: block;
+  width: 100%;
+  resize: none;
+  max-height: 150px;
+  min-height: 48px;
+  padding: 10px;
+  border: 0;
+  outline: 0;
+  color: white;
+  background: transparent;
+  font: inherit;
+}
+.composer-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 3px 3px 0;
+}
+.hint { color: var(--muted); font-size: 11px; }
+#send {
+  border: 0;
+  background: var(--accent);
+  color: white;
+  font-weight: 800;
+  border-radius: 12px;
+  padding: 11px 17px;
+  cursor: pointer;
+}
+#send:disabled { opacity: .45; cursor: wait; }
+.disclaimer {
+  text-align: center;
+  color: #717b91;
+  font-size: 10px;
+  margin: 10px auto 0;
+}
+.error { color: #ff9d9d; }
+@media(max-width: 520px) {
+  header { padding: 12px; }
+  .status { display: none; }
+  main { padding: 15px 12px; }
+  .welcome { margin-top: 5vh; }
+  .suggestions { grid-template-columns: 1fr; }
+  footer { padding-left: 10px; padding-right: 10px; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="logo">G+3</div>
+    <div>
+      <div class="brand">G+3 AI</div>
+      <div class="subtitle">Your AI homework and learning assistant</div>
+    </div>
+    <div class="status"><span class="dot"></span> AI assistant</div>
+    <button id="newChat" type="button">＋ New chat</button>
+  </header>
+
+  <main id="chatArea">
+    <section class="welcome" id="welcome">
+      <div class="big-logo">G+3</div>
+      <h1>What can I help with?</h1>
+      <p>Ask questions, understand difficult topics, get help with homework, or explore something new.</p>
+      <div class="suggestions">
+        <button class="suggestion" data-prompt="Explain algebra to me with a simple example.">
+          📚 Help with homework
+          <small>Understand a difficult subject</small>
+        </button>
+        <button class="suggestion" data-prompt="Teach me an interesting science fact and explain why it happens.">
+          🧪 Explore science
+          <small>Learn how the world works</small>
+        </button>
+        <button class="suggestion" data-prompt="Help me solve a math problem step by step.">
+          🔢 Solve a math problem
+          <small>Show me each step</small>
+        </button>
+        <button class="suggestion" data-prompt="Give me an idea for a fun coding project for a beginner.">
+          💻 Build something
+          <small>Get coding project ideas</small>
+        </button>
+      </div>
+    </section>
+    <div id="messages"></div>
+  </main>
+
+  <footer>
+    <form class="composer" id="chatForm">
+      <textarea id="prompt" maxlength="12000"
+        placeholder="Message G+3 AI..." aria-label="Your message" required></textarea>
+      <div class="composer-bottom">
+        <span class="hint">Press Enter to send · Shift + Enter for a new line</span>
+        <button id="send" type="submit">Send ↑</button>
+      </div>
+    </form>
+    <div class="disclaimer">AI can make mistakes. Check important answers with a trusted source.</div>
+  </footer>
+</div>
+
+<script>
+// Replace this with your REAL, stable HTTPS backend URL.
+// Do not put your FreeLLMAPI key in this file.
+const API_BASE = "PASTE_YOUR_AI_BACKEND_URL_HERE";
+
+const form = document.getElementById("chatForm");
+const input = document.getElementById("prompt");
+const sendButton = document.getElementById("send");
+const messagesElement = document.getElementById("messages");
+const welcome = document.getElementById("welcome");
+const chatArea = document.getElementById("chatArea");
+
+let history = [];
+let busy = false;
+
+function addMessage(role, content) {
+  welcome.hidden = true;
+
+  const row = document.createElement("div");
+  row.className = `message ${role}`;
+
+  const avatar = document.createElement("div");
+  avatar.className = "avatar";
+  avatar.textContent = role === "user" ? "YOU" : "AI";
+
+  const body = document.createElement("div");
+  body.className = "message-content";
+  body.textContent = content;
+
+  row.append(avatar, body);
+  messagesElement.appendChild(row);
+  chatArea.scrollTop = chatArea.scrollHeight;
+  return body;
+}
+
+async function sendMessage(text) {
+  text = text.trim();
+  if (!text || busy) return;
+
+  if (API_BASE === "PASTE_YOUR_AI_BACKEND_URL_HERE") {
+    addMessage("assistant",
+      "The chat interface is ready, but the AI server URL still needs to be connected.");
+    return;
+  }
+
+  busy = true;
+  sendButton.disabled = true;
+  input.disabled = true;
+
+  addMessage("user", text);
+  history.push({ role: "user", content: text });
+
+  const replyElement = addMessage("assistant", "Thinking…");
+
+  try {
+    const response = await fetch(`${API_BASE}/api/chat`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ messages: history })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "The AI service is unavailable.");
+    }
+
+    const reply = data.reply || "I couldn't generate a response.";
+    replyElement.textContent = reply;
+    history.push({ role: "assistant", content: reply });
+
+    // Keep the conversation within the backend's 20-message limit.
+    if (history.length > 18) history = history.slice(-18);
+  } catch (error) {
+    replyElement.textContent =
+      "Sorry, I couldn't connect to G+3 AI. Please try again shortly.";
+    replyElement.classList.add("error");
+    history.pop();
+    console.error(error);
+  } finally {
+    busy = false;
+    sendButton.disabled = false;
+    input.disabled = false;
+    input.focus();
+    chatArea.scrollTop = chatArea.scrollHeight;
+  }
+}
+
+form.addEventListener("submit", event => {
+  event.preventDefault();
+  const text = input.value;
+  input.value = "";
+  input.style.height = "48px";
+  sendMessage(text);
+});
+
+input.addEventListener("input", () => {
+  input.style.height = "48px";
+  input.style.height = Math.min(input.scrollHeight, 150) + "px";
+});
+
+input.addEventListener("keydown", event => {
+  if (event.key === "Enter" && !event.shiftKey) {
+    event.preventDefault();
+    form.requestSubmit();
+  }
+});
+
+document.querySelectorAll(".suggestion").forEach(button => {
+  button.addEventListener("click", () => {
+    input.value = button.dataset.prompt;
+    sendMessage(input.value);
+    input.value = "";
+  });
+});
+
+document.getElementById("newChat").addEventListener("click", () => {
+  history = [];
+  messagesElement.replaceChildren();
+  welcome.hidden = false;
+  input.value = "";
+  input.focus();
+});
+</script>
+</body>
+</html>
